@@ -6,8 +6,6 @@ from fpdf import FPDF
 import os
 import base64
 
-import base64
-import streamlit as st
 
 # --- BACKGROUND IMAGE FROM LOCAL FILE ---
 def get_base64_of_bin_file(bin_file):
@@ -97,11 +95,11 @@ with st.sidebar:
     st.divider()
 
     st.subheader("1. Current Metrics")
-    price = st.number_input(f"Price per product ({currency_symbol})", value=5.00, step=0.50)
-    cost = st.number_input(f"Cost per product ({currency_symbol})", value=2.00, step=0.50)
+    price = st.number_input(f"Price per product ({currency_symbol})", min_value=0.01, value=5.00, step=0.50)
+    cost = st.number_input(f"Cost per product ({currency_symbol})", min_value=0.0, value=2.00, step=0.50)
     st.caption("💡 Tip: Use the AI Price Finder to reduce this cost.")
     sales = st.number_input("Monthly Sales (units)", value=1000, step=100)
-    fixed = st.number_input(f"Fixed Expenses ({currency_symbol})", value=1500.00, step=100.0)
+    fixed = st.number_input(f"Fixed Expenses ({currency_symbol})",min_value=0.0, value=1500.00, step=100.0)
 
     st.divider()
 
@@ -244,9 +242,19 @@ with tab1:
                         df,
                         use_container_width=True,
                         column_config={
-                            "Projected Profit": st.column_config.NumberColumn(format=f"{currency_symbol}%.2f"),
+                            "New Price": st.column_config.NumberColumn(format=f"{currency_symbol}%.2f"
+                            ),
+                            "New Cost": st.column_config.NumberColumn(
+                                format=f"{currency_symbol}%.2f"
+                            ),
+                            "Projected Profit": st.column_config.NumberColumn(
+                                format=f"{currency_symbol}%.2f"
+                            ),
                             "Risk Score": st.column_config.ProgressColumn(
-                                "Risk Score", min_value=0, max_value=100, format="%f"
+                                "Risk Score",
+                                min_value=0,
+                                max_value=245,
+                                format="%.1f"
                             )
                         }
                     )

@@ -29,8 +29,8 @@ def find_strategies(price, cost, sales, fixed, goal, max_price_inc, max_cost_cut
                         "Price Increase": f"+{p_inc}%",
                         "Cost Cut": f"-{c_cut}%",
                         "Sales Increase": f"+{s_inc}%",
-                        "New Price": f"${new_price:.2f}",
-                        "New Cost": f"${new_cost:.2f}",
+                        "New Price": round(new_price, 2),
+                        "New Cost": round(new_cost, 2),
                         "Projected Profit": round(new_profit, 2),
                         "Risk Score": round(risk_score, 1)
                     })

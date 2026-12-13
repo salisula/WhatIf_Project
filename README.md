@@ -4,6 +4,8 @@
 **Author:** Salome Sulamanidze  
 **Course:** INFOSCI 102 - Final Project  
 
+Make sure to turn of VPN when running it
+
 ## Project Overview
 
 WhatIf is an interactive business decision-support platform designed to help entrepreneurs and businesses make more informed decisions without having to risk real money by immediately implementing new strategies.
