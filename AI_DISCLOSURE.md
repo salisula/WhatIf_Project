@@ -31,7 +31,9 @@ ChatGPT assisted with:
 - Integrating Ollama and Qwen.
 - Helping with writing to explain better my project.
 
-I would send some of my written functions and application sections and ask if it was correct and if not how to I would learn how to make it better and rewrite it on my own.
+I used ChatGPT as a programming and learning assistant throughout the development of WhatIf. It helped me understand programming concepts, explore different implementation approaches, generate and revise code, integrate external APIs, and troubleshoot technical issues.
+
+Throughout this process, I made decisions about the application's functionality, tested different implementations, identified problems, and refined the application based on the results. I also used AI explanations to better understand the algorithms and technologies implemented in the project.
 
 ### ChatGPT Image Generation
 
@@ -52,7 +54,7 @@ https://github.com/QwenLM/Qwen2.5
 Model version:
     qwen2.5:3b
 
-Unlike ChatGPT, which assisted with the development of the project, Qwen is directly integrated into the final application.
+Qwen is directly integrated into the final application.
 
 The model is used to:
 
