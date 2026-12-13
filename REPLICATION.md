@@ -13,12 +13,12 @@ The integrated application, including the AI-powered supplier finder, was succes
 
 | Component | Version / Information |
 |---|---|
-| Operating System | macOS — [INSERT VERSION] |
-| Hardware | MacBook Air — [INSERT CHIP AND RAM] |
+| Operating System | macOS 26.5.2 |
+| Hardware | MacBook Air — Apple M5, 16 GB RAM |
 | Python | 3.11.9 |
 | Development Environment | Visual Studio Code |
 | Virtual Environment | venv311 |
-| Ollama | [INSERT VERSION] |
+| Ollama | 0.40.22 |
 | Language Model | Qwen2.5:3b |
 | Python Dependencies | Exact versions listed in requirements.txt |
 
