@@ -1,5 +1,4 @@
 # simulator.py
-
 def calculate_profit(price, cost, sales, fixed):
     return (price - cost) * sales - fixed
 

@@ -4,11 +4,58 @@ import ai_tools
 import pandas as pd
 from fpdf import FPDF
 import os
+import base64
+
+import base64
+import streamlit as st
+
+# --- BACKGROUND IMAGE FROM LOCAL FILE ---
+def get_base64_of_bin_file(bin_file):
+    try:
+        with open(bin_file, 'rb') as f:
+            data = f.read()
+        return base64.b64encode(data).decode()
+    except FileNotFoundError:
+        return ""
+
+bg_image = get_base64_of_bin_file('background.jpg')
+
+if bg_image:
+    page_bg_img = f"""
+    <style>
+    /* 1. The Background Image */
+    [data-testid="stAppViewContainer"] {{
+        background-image: url("data:image/jpeg;base64,{bg_image}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }}
+
+    /* 2. The Semi-Transparent Blue Box (Glassmorphism) */
+    .block-container {{
+        background-color: rgba(14, 22, 51, 0.85); /* Deep blue, 85% opaque */
+        border-radius: 16px; /* Rounded corners */
+        padding: 3rem 4rem !important; /* Space inside the box */
+        margin-top: 2rem !important;
+        margin-bottom: 2rem !important;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5); /* Soft shadow */
+        backdrop-filter: blur(10px); /* Blurs the image directly behind the box */
+        border: 1px solid rgba(255, 255, 255, 0.1); /* Subtle glass border */
+    }}
+
+    /* 3. Keep Sidebar dark and opaque */
+    [data-testid="stSidebar"] {{
+        background-color: rgba(10, 17, 40, 0.95) !important;
+    }}
+    </style>
+    """
+    st.markdown(page_bg_img, unsafe_allow_html=True)
 
 # 1. PAGE CONFIG
 st.set_page_config(page_title="WhatIf | Decision Engine", page_icon="⚡", layout="wide")
 
-# --- COMPREHENSIVE COUNTRY & CURRENCY LISTS ---
+# COUNTRY & CURRENCY LISTS 
 COUNTRY_MAP = {
     "Afghanistan": "AF", "Albania": "AL", "Algeria": "DZ", "Argentina": "AR", "Armenia": "AM", "Australia": "AU",
     "Austria": "AT", "Azerbaijan": "AZ", "Bahrain": "BH", "Bangladesh": "BD", "Belarus": "BY", "Belgium": "BE",
@@ -231,71 +278,215 @@ with tab1:
     else:
         st.info("👈 Adjust your business metrics in the sidebar and click **'Run Simulation'** to see your paths to profit.")
 
+
 # --- TAB 2: PRICE FINDER ---
+
 with tab2:
+
     with st.container(border=True):
+
         st.subheader("Smart Sourcing (AI)")
-        st.write(f"Scrapes Alibaba and 1688 to find wholesale prices, converted to **{selected_currency}**.")
-        
-        col_input, col_btn = st.columns([3, 1])
-        with col_input:
-            product_input = st.text_input("Product to source:", placeholder="e.g., 'coffee beans', 'packaging boxes'", label_visibility="collapsed")
-        with col_btn:
-            search_btn = st.button("Search Prices", use_container_width=True, type="primary")
-            
-        if search_btn and product_input:
-            with st.spinner("Connecting to global supply chain database..."):
-                results = ai_tools.ai_search_suppliers(product_input, target_currency=selected_currency)
-                
-                if results and "Error" in results[0]:
-                    st.error(results[0]["Error"])
-                else:
-                    st.success("Found cheapest suppliers!")
-                    st.dataframe(
-                        results,
-                        use_container_width=True,
-                        column_config={
-                            "Link": st.column_config.LinkColumn("Order Link", display_text="View Product")
-                        }
+
+        st.write(
+            f"Find relevant wholesale products using "
+            f"AI-powered search, with prices converted "
+            f"to **{selected_currency}**."
+        )
+
+        product_input = st.text_input(
+            "Product to source:",
+            placeholder="Enter any product..."
+        )
+
+        marketplace = st.selectbox(
+            "Marketplace",
+            ["1688", "Alibaba", "Both"]
+        )
+
+        search_btn = st.button(
+            "Search Prices",
+            use_container_width=True,
+            type="primary"
+        )
+
+        search_key = (
+            product_input.strip(),
+            selected_currency,
+            marketplace
+        )
+
+        if search_btn:
+
+            if not product_input.strip():
+
+                st.warning(
+                    "Please enter a product name."
+                )
+
+            else:
+
+                with st.spinner(
+                    "AI is analyzing your request, "
+                    "searching suppliers and filtering products..."
+                ):
+
+                    results = ai_tools.ai_search_suppliers(
+                        product_input,
+                        target_currency=selected_currency,
+                        marketplace=marketplace
                     )
+
+                    st.session_state[
+                        "supplier_results"
+                    ] = results
+
+                    st.session_state[
+                        "supplier_search_key"
+                    ] = search_key
+
+        if st.session_state.get(
+            "supplier_search_key"
+        ) == search_key:
+
+            results = st.session_state.get(
+                "supplier_results", []
+            )
+
+            if results and "Error" in results[0]:
+
+                st.error(results[0]["Error"])
+
+            elif results:
+
+                st.success(
+                    f"Found {len(results)} "
+                    f"AI-filtered product listings!"
+                )
+
+                st.dataframe(
+                    results,
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={
+                        "Link": st.column_config.LinkColumn(
+                            "Order Link",
+                            display_text="View Product"
+                        )
+                    }
+                )
+
+                st.caption(
+                    "Products are filtered by AI and "
+                    "ranked by advertised price. Verify "
+                    "minimum order quantities, units, "
+                    "product specifications and shipping "
+                    "costs before purchasing."
+                )
 
 # --- TAB 3: INFLUENCER FINDER ---
 with tab3:
     with st.container(border=True):
-        st.subheader("Influencer Scouting (AI)")
-        st.write("Identifies local creators and extracts their stats and contact info.")
-        
-        col_city, col_niche, col_platform = st.columns(3)
+        st.subheader("Instagram Influencer Finder")
+
+        st.write(
+            "Discover local Instagram creators based on "
+            "your business location and industry."
+        )
+
+        col_city, col_niche = st.columns(2)
+
         with col_city:
-            default_city = "Tbilisi" if selected_country == "Georgia" else "New York"
-            city = st.text_input("Target City", value=default_city)
+            default_city = (
+                "Tbilisi" if selected_country == "Georgia" else ""
+            )
+
+            city = st.text_input(
+                "Target City",
+                value=default_city,
+                placeholder="e.g. London"
+            )
+
         with col_niche:
-            niche = st.text_input("Industry / Niche", value="Food")
-        with col_platform:
-            platform = st.selectbox("Platform", ["Instagram", "TikTok"])
-            
-        scout_btn = st.button("Find Creators", use_container_width=True, type="primary")
-            
+            niche = st.text_input(
+                "Industry / Niche",
+                value="Food",
+                placeholder="e.g. Food, Fashion, Fitness"
+            )
+
+        scout_btn = st.button(
+            "Find Instagram Creators",
+            use_container_width=True,
+            type="primary"
+        )
+
+        search_key = (city.strip(), niche.strip())
+
         if scout_btn:
-            with st.spinner(f"Scouting top {platform} creators..."):
-                inf_results = ai_tools.ai_find_influencers(city, niche, platform)
-                
-                if inf_results and "Error" in inf_results[0]:
-                    st.error(inf_results[0]["Error"])
-                else:
-                    st.success(f"Found creators in {city}!")
-                    st.dataframe(
-                        inf_results,
-                        use_container_width=True,
-                        column_config={
-                            "Photo": st.column_config.ImageColumn("Profile Photo", width="small"),
-                            "Name": st.column_config.TextColumn("Full Name"),
-                            "Followers": st.column_config.NumberColumn("Followers", format="%d"),
-                            "Contact": st.column_config.TextColumn("Contact Info"),
-                            "Link": st.column_config.LinkColumn("Profile Link", display_text="View Profile")
-                        },
-                        hide_index=True
+            if not all(search_key):
+                st.warning("Enter both a city and a niche.")
+
+            else:
+                with st.spinner("Scouting Instagram creators..."):
+                    st.session_state["instagram_results"] = (
+                        ai_tools.ai_find_influencers(city, niche)
                     )
+
+                    st.session_state["instagram_search_key"] = (
+                        search_key
+                    )
+
+        if st.session_state.get("instagram_search_key") == search_key:
+
+            inf_results = st.session_state.get(
+                "instagram_results", []
+            )
+
+            if inf_results and "Error" in inf_results[0]:
+                st.error(inf_results[0]["Error"])
+
+            elif not inf_results:
+                st.warning(
+                    "No matching creators found. "
+                    "Try a broader niche or different keywords."
+                )
+
+            else:
+                st.success(
+                    f"Found {len(inf_results)} "
+                    f"Instagram creator candidates for {city}!"
+                )
+
+                st.caption(
+                    "Location is based on public profile information."
+                )
+
+                st.dataframe(
+                    inf_results,
+                    use_container_width=True,
+                    column_config={
+                        "Photo": st.column_config.ImageColumn(
+                            "Profile Photo", width="small"
+                        ),
+                        "Name": st.column_config.TextColumn(
+                            "Full Name"
+                        ),
+                        "Followers": st.column_config.NumberColumn(
+                            "Followers", format="%d"
+                        ),
+                        "Engagement (%)": st.column_config.NumberColumn(
+                            "Engagement Rate", format="%.2f%%"
+                        ),
+                        "Contact": st.column_config.TextColumn(
+                            "Contact Info"
+                        ),
+                        "Link": st.column_config.LinkColumn(
+                            "Instagram Profile",
+                            display_text="View Profile"
+                        )
+                    },
+                    hide_index=True
+                )
+
 
 # --- TAB 4: COMPETITOR MOCKUP ---
 with tab4:
